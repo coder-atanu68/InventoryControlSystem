@@ -47,7 +47,7 @@ InventoryControlSystem/
     └── test/java/com/ics/service/
 ```
 
-The original Swing GUI, legacy SQLite DAOs and database classes are retained as reference source but excluded from the web application's Maven compilation. The new `ProductDao` is MongoDB-backed and preserves the `ProductService -> ProductDao` dependency shown in the existing class diagram. The old `ics.db` is not used by the web application.
+The new `ProductDao` is MongoDB-backed and preserves the `ProductService -> ProductDao` dependency shown in the existing class diagram. Legacy Swing GUI and SQLite classes have been removed.
 
 ## Requirements for local development
 

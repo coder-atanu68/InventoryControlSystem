@@ -37,10 +37,6 @@
   <build>
     <plugins>
       <plugin><groupId>org.springframework.boot</groupId><artifactId>spring-boot-maven-plugin</artifactId></plugin>
-      <plugin>
-        <artifactId>maven-compiler-plugin</artifactId>
-        <configuration><excludes><exclude>com/ics/dao/CategoryDao.java</exclude><exclude>com/ics/dao/StockTransactionDao.java</exclude><exclude>com/ics/dao/SupplierDao.java</exclude><exclude>com/ics/database/**</exclude><exclude>com/ics/gui/**</exclude></excludes></configuration>
-      </plugin>
     </plugins>
     <pluginManagement><!-- lock down plugins versions to avoid using Maven defaults (may be moved to parent pom) -->
       <plugins>
