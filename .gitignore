@@ -1,0 +1,15 @@
+target/
+.env
+.env.*
+!.env.example
+*.log
+.idea/
+*.iml
+.vscode/
+.DS_Store
+*.db
+*.db-journal
+*.db-wal
+*.db-shm
+__pycache__/
+*.pyc

@@ -1,0 +1,166 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="A simple inventory control system for managing products, suppliers and stock movements.">
+  <title>Inventory Control System</title>
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <header>
+    <div class="header-inner">
+      <div>
+        <h1>Inventory Control System</h1>
+        <p>Product, supplier and stock management</p>
+      </div>
+      <span class="system-label">ICS</span>
+    </div>
+  </header>
+
+  <nav id="nav" aria-label="Main navigation">
+    <button class="active" data-page="dashboard">Dashboard</button>
+    <button data-page="products">Products</button>
+    <button data-page="categories">Categories</button>
+    <button data-page="suppliers">Suppliers</button>
+    <button data-page="stock">Stock In / Out</button>
+    <button data-page="inventory">Inventory</button>
+    <button data-page="history">Transaction History</button>
+    <button data-page="reports">Reports</button>
+  </nav>
+
+  <main>
+    <section id="dashboard" class="page">
+      <div class="page-heading">
+        <div><h2>Dashboard</h2><p>Overview of current inventory status.</p></div>
+        <button class="secondary" type="button" onclick="loadDashboard()">Refresh</button>
+      </div>
+      <div class="cards">
+        <article><span>Total products</span><strong id="productCount">0</strong></article>
+        <article><span>Units available</span><strong id="availableUnits">0</strong></article>
+        <article><span>Low-stock products</span><strong id="lowStockCount">0</strong></article>
+      </div>
+      <section class="panel">
+        <div class="section-heading"><h3>Low-stock alerts</h3><button class="secondary" type="button" onclick="showPage('inventory')">View inventory</button></div>
+        <div id="dashboardLowStock" class="table-wrap">Loading dashboard...</div>
+      </section>
+    </section>
+
+    <section id="products" class="page hidden">
+      <div class="page-heading"><div><h2>Products</h2><p>Add, update, search or remove product records.</p></div></div>
+      <div class="layout">
+        <form id="productForm" class="form panel">
+          <input type="hidden" name="id">
+          <label>SKU <input name="sku" maxlength="50" required></label>
+          <label>Product name <input name="name" maxlength="120" required></label>
+          <label>Category <select name="categoryId" id="productCategory"><option value="">Not specified</option></select></label>
+          <label>Supplier <select name="supplierId" id="productSupplier"><option value="">Not specified</option></select></label>
+          <label>Unit price <input name="unitPrice" type="number" min="0" step="0.01" value="0" required></label>
+          <label>Initial stock <input name="quantity" type="number" min="0" step="1" value="0" required></label>
+          <label>Minimum stock level <input name="minimumStock" type="number" min="0" step="1" value="0" required></label>
+          <small class="hint">After a product is created, change its quantity only through Stock In / Out so that the transaction history remains accurate.</small>
+          <div class="actions">
+            <button type="submit">Save product</button>
+            <button class="secondary" type="button" onclick="resetForm('productForm')">Clear</button>
+          </div>
+        </form>
+        <section class="panel">
+          <div class="search-row"><input id="productSearch" placeholder="Search by product name or SKU" aria-label="Search products"><button type="button" onclick="loadProducts()">Search</button></div>
+          <div class="table-wrap">
+            <table><thead><tr><th>SKU</th><th>Name</th><th>Price</th><th>Available</th><th>Minimum</th><th>Actions</th></tr></thead><tbody id="productsBody"><tr><td colspan="6">Loading products...</td></tr></tbody></table>
+          </div>
+        </section>
+      </div>
+    </section>
+
+    <section id="categories" class="page hidden">
+      <div class="page-heading"><div><h2>Categories</h2><p>Organize products into categories.</p></div></div>
+      <div class="layout">
+        <form id="categoryForm" class="form panel">
+          <input type="hidden" name="id">
+          <label>Category name <input name="name" maxlength="100" required></label>
+          <label>Description <textarea name="description" maxlength="500"></textarea></label>
+          <div class="actions"><button type="submit">Save category</button><button class="secondary" type="button" onclick="resetForm('categoryForm')">Clear</button></div>
+        </form>
+        <section class="panel table-wrap">
+          <table><thead><tr><th>Name</th><th>Description</th><th>Actions</th></tr></thead><tbody id="categoriesBody"><tr><td colspan="3">Loading categories...</td></tr></tbody></table>
+        </section>
+      </div>
+    </section>
+
+    <section id="suppliers" class="page hidden">
+      <div class="page-heading"><div><h2>Suppliers</h2><p>Maintain supplier contact information.</p></div></div>
+      <div class="layout">
+        <form id="supplierForm" class="form panel">
+          <input type="hidden" name="id">
+          <label>Supplier name <input name="name" maxlength="120" required></label>
+          <label>Contact person <input name="contactPerson" maxlength="120"></label>
+          <label>Phone <input name="phone" maxlength="30"></label>
+          <label>Email <input name="email" type="email" maxlength="160"></label>
+          <label>Address <textarea name="address" maxlength="500"></textarea></label>
+          <div class="actions"><button type="submit">Save supplier</button><button class="secondary" type="button" onclick="resetForm('supplierForm')">Clear</button></div>
+        </form>
+        <section class="panel table-wrap">
+          <table><thead><tr><th>Name</th><th>Contact</th><th>Phone</th><th>Email</th><th>Actions</th></tr></thead><tbody id="suppliersBody"><tr><td colspan="5">Loading suppliers...</td></tr></tbody></table>
+        </section>
+      </div>
+    </section>
+
+    <section id="stock" class="page hidden">
+      <div class="page-heading"><div><h2>Stock In / Out</h2><p>Record stock movements and maintain accurate quantities.</p></div></div>
+      <div class="stock-layout">
+        <form id="stockForm" class="form panel">
+          <label>Product <select name="productId" id="stockProduct" required><option value="">Select a product</option></select></label>
+          <label>Quantity <input name="quantity" type="number" min="1" step="1" required></label>
+          <label>Transaction date and time <input name="transactionDate" id="transactionDate" type="datetime-local" required></label>
+          <label>Notes / reference <textarea name="notes" maxlength="500" placeholder="Optional remarks or reference number"></textarea></label>
+          <div class="actions"><button type="button" onclick="recordStock('in')">Record stock inward</button><button class="danger" type="button" onclick="recordStock('out')">Record stock outward</button><button class="secondary" type="button" onclick="loadStockChoices()">Refresh products</button></div>
+        </form>
+        <aside class="panel guidance"><h3>Stock movement rules</h3><p><strong>Stock inward</strong> increases the available quantity.</p><p><strong>Stock outward</strong> decreases the available quantity.</p><p>The system rejects zero or negative quantities and prevents stock from becoming negative.</p><p>Every successful movement is saved in transaction history.</p></aside>
+      </div>
+    </section>
+
+    <section id="inventory" class="page hidden">
+      <div class="page-heading"><div><h2>Inventory</h2><p>View current quantities and identify low-stock products.</p></div><button class="secondary" type="button" onclick="loadInventory()">Refresh</button></div>
+      <div class="search-row"><input id="inventorySearch" placeholder="Search by product name or SKU" aria-label="Search inventory"><button type="button" onclick="loadInventory()">Search</button><button class="secondary" type="button" onclick="document.getElementById('inventorySearch').value='';loadInventory()">Show all</button></div>
+      <section class="panel table-wrap"><table><thead><tr><th>SKU</th><th>Product</th><th>Price</th><th>Available</th><th>Minimum</th><th>Status</th></tr></thead><tbody id="inventoryBody"><tr><td colspan="6">Loading inventory...</td></tr></tbody></table></section>
+    </section>
+
+    <section id="history" class="page hidden">
+      <div class="page-heading"><div><h2>Transaction History</h2><p>Review all recorded stock movements.</p></div><button class="secondary" type="button" onclick="loadHistory()">Refresh</button></div>
+      <section class="panel table-wrap"><table><thead><tr><th>Date</th><th>Product</th><th>Type</th><th>Quantity</th><th>Notes</th></tr></thead><tbody id="historyBody"><tr><td colspan="5">Loading transactions...</td></tr></tbody></table></section>
+    </section>
+
+    <section id="reports" class="page hidden">
+      <div class="page-heading"><div><h2>Reports</h2><p>Inventory valuation and inward/outward movement summaries.</p></div><button class="secondary" type="button" onclick="loadReports()">Refresh reports</button></div>
+      <div class="cards report-cards">
+        <article><span>Inventory value</span><strong id="reportValue">₹0.00</strong></article>
+        <article><span>Stock inward quantity</span><strong id="reportInQty">0</strong></article>
+        <article><span>Stock outward quantity</span><strong id="reportOutQty">0</strong></article>
+        <article><span>Inward transactions</span><strong id="reportInCount">0</strong></article>
+        <article><span>Outward transactions</span><strong id="reportOutCount">0</strong></article>
+        <article><span>Low-stock products</span><strong id="reportLowStock">0</strong></article>
+      </div>
+      <section class="panel report-tools">
+        <h3>Transaction report</h3>
+        <div class="search-row date-filters">
+          <label>From <input type="date" id="reportFrom"></label>
+          <label>To <input type="date" id="reportTo"></label>
+          <button type="button" onclick="loadReportTransactions()">Apply dates</button>
+          <button class="secondary" type="button" onclick="clearReportDates()">Clear dates</button>
+        </div>
+        <div class="actions export-actions">
+          <button type="button" onclick="exportInventoryCsv()">Download inventory CSV</button>
+          <button type="button" class="secondary" onclick="exportTransactionsCsv()">Download transaction CSV</button>
+        </div>
+        <div class="table-wrap"><table><thead><tr><th>Date</th><th>Product</th><th>Type</th><th>Quantity</th><th>Notes</th></tr></thead><tbody id="reportTransactionsBody"><tr><td colspan="5">Loading report...</td></tr></tbody></table></div>
+      </section>
+      <p class="hint">Inventory value is calculated as current quantity multiplied by the product's unit price. It is an indicative summary, not an accounting valuation.</p>
+    </section>
+  </main>
+
+  <div id="message" role="status" aria-live="polite"></div>
+  <footer>Inventory Control System · College Mini Project</footer>
+  <script src="app.js"></script>
+</body>
+</html>
