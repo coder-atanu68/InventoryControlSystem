@@ -1,4 +1,4 @@
 ICS
 Inventory Control System
-Source repository URL: PASTE_YOUR_GITHUB_REPOSITORY_URL_HERE
+Source repository URL: https://github.com/coder-atanu68/InventoryControlSystem.git
 Live application URL: PASTE_YOUR_RENDER_PUBLIC_URL_HERE
