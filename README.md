@@ -99,18 +99,6 @@ java -jar target\InventoryControlSystem-1.0-SNAPSHOT.jar
 
 The application creates and uses these MongoDB collections: `products`, `categories`, `suppliers`, `stockTransactions`, and `counters`. It creates a unique index on product SKU and category name. Stock operations use MongoDB multi-document transactions, so use Atlas (a replica-set deployment) rather than a standalone local `mongod` process for full local testing.
 
-### Optional: migrate records from the old SQLite database
-
-The web-ready ZIP intentionally does not include the old `ics.db` file. That file may contain supplier contact information, so keep it private and do not commit it to GitHub. The migration helper is included at `scripts/migrate_sqlite_to_mongodb.py`.
-
-1. Keep a copy of `ics.db` from your previous desktop project outside the GitHub repository.
-2. Install the script dependency: `pip install -r requirements-migration.txt`.
-3. Set `MONGODB_URI` and `MONGODB_DATABASE` in PowerShell as shown above.
-4. Run `python scripts/migrate_sqlite_to_mongodb.py "C:\path\to\old\ics.db"`.
-5. The script refuses to overwrite non-empty target collections unless you explicitly pass `--replace`.
-
-It preserves the old integer IDs and updates the MongoDB counters so newly-created records continue with unused IDs.
-
 ## Render deployment (single public URL)
 
 This project uses a Docker-based Render Web Service because Render's native language runtimes do not include Java/JVM applications. The Dockerfile builds the Maven project and runs it on Java 21. The Render configuration caps the Java heap to help the application fit the free 512 MB service size. The HTML, CSS and JavaScript are served by the same Spring Boot service, so you do not need a separate static-site deployment.
@@ -173,7 +161,3 @@ The included unit tests check core product and stock business rules without requ
 7. Open Transaction History and confirm both transactions appear.
 8. Open Reports, apply a date range, and download both CSV reports.
 9. Open `/api/health` and confirm the JSON response reports `UP` and `connected`.
-
-## UML note
-
-The original conceptual domain classes (Product, Category, Supplier, StockTransaction and TransactionType) and the existing use cases remain the basis of this implementation. Spring REST controllers and MongoDB repository classes are infrastructure added around that domain model; they do not require changing the core use-case diagram.
